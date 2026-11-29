@@ -1,7 +1,10 @@
 package com.minecrafttas.tasmod.events;
 
+import java.util.Queue;
+
 import com.minecrafttas.mctcommon.events.EventListenerRegistry.EventBase;
 import com.minecrafttas.tasmod.virtual.VirtualCameraAngle;
+import com.minecrafttas.tasmod.virtual.VirtualInput;
 import com.minecrafttas.tasmod.virtual.VirtualInput.VirtualCameraAngleInput;
 import com.minecrafttas.tasmod.virtual.VirtualInput.VirtualKeyboardInput;
 import com.minecrafttas.tasmod.virtual.VirtualInput.VirtualMouseInput;
@@ -9,6 +12,7 @@ import com.minecrafttas.tasmod.virtual.VirtualKeyboard;
 import com.minecrafttas.tasmod.virtual.VirtualMouse;
 import com.minecrafttas.tasmod.virtual.event.VirtualKeyboardEvent;
 import com.minecrafttas.tasmod.virtual.event.VirtualMouseEvent;
+import com.minecrafttas.tasmod.virtual.raw.RawDeltaCameraAngle;
 
 public interface EventVirtualInput {
 
@@ -18,7 +22,7 @@ public interface EventVirtualInput {
 	 * @see VirtualKeyboardInput#nextKeyboardTick()
 	 */
 	@FunctionalInterface
-	interface EventVirtualKeyboardTick extends EventBase {
+	public interface EventVirtualKeyboardTick extends EventBase {
 
 		/**
 		 * Fired when the {@link VirtualKeyboard} ticks
@@ -37,7 +41,7 @@ public interface EventVirtualInput {
 	 * @see VirtualMouseInput#nextMouseTick()
 	 */
 	@FunctionalInterface
-	interface EventVirtualMouseTick extends EventBase {
+	public interface EventVirtualMouseTick extends EventBase {
 
 		/**
 		 * Fired when the {@link VirtualMouseInput#currentMouse} is updated
@@ -56,7 +60,7 @@ public interface EventVirtualInput {
 	 * @see VirtualCameraAngleInput#nextCameraTick()
 	 */
 	@FunctionalInterface
-	interface EventVirtualCameraAngleTick extends EventBase {
+	public interface EventVirtualCameraAngleTick extends EventBase {
 
 		/**
 		 * Fired when the {@link VirtualCameraAngleInput#currentCameraAngle} is updated
@@ -74,7 +78,7 @@ public interface EventVirtualInput {
 	 * @see VirtualKeyboardInput#nextKeyboardSubtick()
 	 */
 	@FunctionalInterface
-	interface EventVirtualKeyboardSubtick extends EventBase {
+	public interface EventVirtualKeyboardSubtick extends EventBase {
 
 		/**
 		 * Fired when the {@link VirtualKeyboardInput#currentKeyboardEvent} is updated
@@ -91,7 +95,7 @@ public interface EventVirtualInput {
 	 * @see VirtualMouseInput#nextMouseSubtick()
 	 */
 	@FunctionalInterface
-	interface EventVirtualMouseSubtick extends EventBase {
+	public interface EventVirtualMouseSubtick extends EventBase {
 		/**
 		 * Fired when the {@link VirtualMouseInput#currentMouseEvent} is updated
 		 *
@@ -106,4 +110,54 @@ public interface EventVirtualInput {
 //	interface EventVirtualCameraAngleSubtick extends EventBase {
 //		public void onVirtualCameraSubtick(boolean isPolled);
 //	}
+
+	/**
+	 * Fired when the {@link VirtualKeyboardInput#nextKeyboardEvent} is updated
+	 * 
+	 * @author Scribble
+	 * @see VirtualInput#update(net.minecraft.client.gui.GuiScreen)
+	 */
+	@FunctionalInterface
+	public interface EventUpdateRawKeyboard extends EventBase {
+		/**
+		 * Fired when the {@link VirtualKeyboardInput#nextKeyboardEvent} is updated
+		 * 
+		 * @param input The raw inputs that happened in this game loop
+		 * @return The inputs that will be processed by the VirtualInput
+		 * @see VirtualInput#update(net.minecraft.client.gui.GuiScreen)
+		 */
+		public Queue<VirtualKeyboardEvent> onUpdateRawKeyboard(Queue<VirtualKeyboardEvent> input);
+	}
+
+	/**
+	 * Fired when the {@link VirtualMouseInput#nextMouseEvent} is updated
+	 * @author Scribble
+	 */
+	@FunctionalInterface
+	public interface EventUpdateRawMouse extends EventBase {
+		/**
+		 * Fired when the {@link VirtualMouseInput#nextMouseEvent} is updated
+		 * 
+		 * @param input The raw inputs that happened in this game loop
+		 * @return The inputs that will be processed by the VirtualInput
+		 * @see VirtualInput#update(net.minecraft.client.gui.GuiScreen)
+		 */
+		public Queue<VirtualMouseEvent> onUpdateRawMouse(Queue<VirtualMouseEvent> input);
+	}
+
+	/**
+	 * Fired when the {@link VirtualMouseInput#nextMouseEvent} is updated
+	 * @author Scribble
+	 */
+	@FunctionalInterface
+	public interface EventUpdateRawCamera extends EventBase {
+		/**
+		 * Fired when the {@link VirtualCameraAngleInput#nextCamera} is updated
+		 * 
+		 * @param input The raw inputs that happened in this game loop
+		 * @return The inputs that will be processed by the VirtualInput
+		 * @see VirtualInput#update(net.minecraft.client.gui.GuiScreen)
+		 */
+		public RawDeltaCameraAngle onUpdateRawCamera(RawDeltaCameraAngle input);
+	}
 }

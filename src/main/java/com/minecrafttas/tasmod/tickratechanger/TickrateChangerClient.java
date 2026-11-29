@@ -380,4 +380,8 @@ public class TickrateChangerClient implements ClientPacketHandler, EventClientGa
 			timestampSinceLastGameLoop = System.currentTimeMillis();
 		}
 	}
+
+	public boolean isZero() {
+		return ticksPerSecond == 0;
+	}
 }

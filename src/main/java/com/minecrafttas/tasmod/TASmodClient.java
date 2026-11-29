@@ -96,6 +96,7 @@ public class TASmodClient implements ClientModInitializer, EventClientInit, Even
 	public static CreditsMetadataExtension creditsMetadataExtension = new CreditsMetadataExtension();
 
 	public static StartpositionMetadataExtension startpositionMetadataExtension = new StartpositionMetadataExtension();
+
 	/**
 	 * The container where all inputs get stored during recording or stored and
 	 * ready to be played back

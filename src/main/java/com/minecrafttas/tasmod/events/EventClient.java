@@ -68,4 +68,15 @@ public interface EventClient {
 		 */
 		public void onClientTickPost(Minecraft mc);
 	}
+
+	/**
+	 * Fires when the client ticks and continues even in tickrate 0
+	 */
+	@FunctionalInterface
+	public static interface EventClientFakeTick extends EventBase {
+		/**
+		 * Fires when the client ticks and continues even in tickrate 0 
+		 */
+		public void onClientFakeTick(Minecraft mc);
+	}
 }

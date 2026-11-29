@@ -8,6 +8,7 @@ accessible field  net/minecraft/client/multiplayer/PlayerControllerMP blockHitDe
 
 # Tickratechanger
 accessible field net/minecraft/util/Timer tickLength F
+accessible field net/minecraft/util/Timer lastSyncSysClock J
 
 # Savestates
 accessible field net/minecraft/world/World unloadedEntityList Ljava/util/List;

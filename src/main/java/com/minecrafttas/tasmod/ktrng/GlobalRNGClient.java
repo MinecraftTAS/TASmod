@@ -1,11 +1,11 @@
 package com.minecrafttas.tasmod.ktrng;
 
-import com.minecrafttas.mctcommon.events.EventClient;
+import com.minecrafttas.tasmod.events.EventClient.EventClientTickPre;
 
 import kaptainwutax.seedutils.rand.JRand;
 import net.minecraft.client.Minecraft;
 
-public class GlobalRNGClient implements EventClient.EventClientTick {
+public class GlobalRNGClient implements EventClientTickPre {
 
 	private final JRand globalRNGClient;
 	private final JRand uuidRandomness;
@@ -18,7 +18,7 @@ public class GlobalRNGClient implements EventClient.EventClientTick {
 	}
 
 	@Override
-	public void onClientTick(Minecraft mc) {
+	public void onClientTickPre(Minecraft mc) {
 		currentSeed = globalRNGClient.nextLong();
 		uuidRandomness.setSeed(currentSeed);
 	}
