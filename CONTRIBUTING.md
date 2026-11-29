@@ -42,3 +42,24 @@ To see if it fails and
 ./gradlew spotlessApply
 ```
 to fix any formatting issues.
+
+# Integration testing
+This project has a custom integration testing "framework". Tests can be found in `src/main/java/com/minecrafttas/tasmod/test`
+
+## Runnin tests
+1. Create a new launch config and point the working directory to a different run directory such as `${workspace_loc:TASmod}/testrun` if you are on eclipse.
+2. Add `-Dmctcommon.testrunner=true` to VM arguments.
+3. Run the new config. The mod should automatically enter a world and execute the tests
+
+## Create new tests
+New tests can be added by creating a new class in `com/minecrafttas/tasmod/test` and extending "TASmodTestBase.java".  
+The test needs to be registered in `TASmod.java` in the method `registerTests()`
+
+> [!WARNING]  
+> Tests will be excluded when building the mod!
+
+## Running only some tests
+If you want to run only a few tests, annotate either classes and/or test methods with `@Favoured`. The testrunner will ignore all other classes or test methods if a Favoured test is present.
+
+> [!IMPORTANT]
+> Remove all @Favoured annotations before pushing to github
