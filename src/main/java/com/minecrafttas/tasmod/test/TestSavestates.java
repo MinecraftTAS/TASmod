@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.minecrafttas.mctcommon.test.Test;
 
-import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class TestSavestates extends TASmodTestBase {
@@ -22,12 +21,11 @@ public class TestSavestates extends TASmodTestBase {
 	@Test("Tests saving and loading a savestate")
 	public void testSavestates() {
 		runInputs("testSavestates");
-//		copyPlayerPosAndAngleToClipBoard();
-		Vec3d expectedPos = new Vec3d(-0.4192540547104504, 4.0, 7.9512846945622755);
+		Vec3d expectedPos = new Vec3d(-4.650044474892461, 4.0, 7.96122898646405);
 		Vec3d actualPos = getPlayerPosition();
 		assertEquals(expectedPos, actualPos, "The position is different");
-		Vec2f expectedAngle = new Vec2f(23.249935f, -270.30014f);
-		Vec2f actualAngle = getPlayerAngle();
+		Vec3d expectedAngle = new Vec3d(-0.9187611937522888, -0.3946968615055084, 0.004756639711558819);
+		Vec3d actualAngle = getPlayerAngle();
 		assertEquals(expectedAngle, actualAngle, "The camera angle is different");
 	}
 

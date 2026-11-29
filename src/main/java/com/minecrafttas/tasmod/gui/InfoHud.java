@@ -14,9 +14,9 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
 
-import com.minecrafttas.mctcommon.events.EventClient.EventClientTick;
 import com.minecrafttas.tasmod.TASmod;
 import com.minecrafttas.tasmod.TASmodClient;
+import com.minecrafttas.tasmod.events.EventClient.EventClientTickPre;
 import com.minecrafttas.tasmod.events.EventClient.EventDrawHotbar;
 import com.minecrafttas.tasmod.ktrng.handlers.KTRNGWorldHandler;
 import com.minecrafttas.tasmod.playback.PlaybackControllerClient;
@@ -36,7 +36,7 @@ import net.minecraft.util.text.TextFormatting;
  * any everything can be customized
  * @author Pancake
  */
-public class InfoHud extends GuiScreen implements EventClientTick, EventDrawHotbar {
+public class InfoHud extends GuiScreen implements EventClientTickPre, EventDrawHotbar {
 
 	public static class InfoLabel {
 		public String displayName;
@@ -214,7 +214,7 @@ public class InfoHud extends GuiScreen implements EventClientTick, EventDrawHotb
 	 * Updates every tick
 	 */
 	@Override
-	public void onClientTick(Minecraft mc) {
+	public void onClientTickPre(Minecraft mc) {
 		if (mc.player != null) {
 			if (checkInit())
 				return;

@@ -107,7 +107,7 @@ public interface EventClient {
 		 */
 		public void onClientInit(Minecraft mc);
 	}
-
+	
 	/**
 	 * Fired when when the client runs a game loop, which is tick independent
 	 * @author Scribble

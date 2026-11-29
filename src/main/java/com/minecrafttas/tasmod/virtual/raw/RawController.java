@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import org.apache.logging.log4j.Logger;
 
-import com.minecrafttas.mctcommon.events.EventClient;
+import com.minecrafttas.tasmod.events.EventClient.EventClientFakeTick;
 import com.minecrafttas.tasmod.events.EventVirtualInput;
 import com.minecrafttas.tasmod.playback.PlaybackControllerClient.TASstate;
 import com.minecrafttas.tasmod.virtual.event.VirtualKeyboardEvent;
@@ -21,7 +21,7 @@ import com.minecrafttas.tasmod.virtual.event.VirtualMouseEvent;
 
 import net.minecraft.client.Minecraft;
 
-public class RawController implements EventVirtualInput.EventUpdateRawKeyboard, EventVirtualInput.EventUpdateRawMouse, EventVirtualInput.EventUpdateRawCamera, EventClient.EventClientTick {
+public class RawController implements EventVirtualInput.EventUpdateRawKeyboard, EventVirtualInput.EventUpdateRawMouse, EventVirtualInput.EventUpdateRawCamera, EventClientFakeTick {
 
 	private final Logger logger;
 	private TASstate state = TASstate.NONE;
@@ -70,7 +70,7 @@ public class RawController implements EventVirtualInput.EventUpdateRawKeyboard, 
 	}
 
 	@Override
-	public void onClientTick(Minecraft mc) {
+	public void onClientFakeTick(Minecraft mc) {
 		if (state == TASstate.RECORDING) {
 			inputKeyboardQueueList.add(new ConcurrentLinkedQueue<>(currentKeyboardQueue));
 			inputMouseQueueList.add(new ConcurrentLinkedQueue<>(currentMouseQueue));

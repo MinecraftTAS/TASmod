@@ -131,7 +131,7 @@ public class VirtualInput {
 			RawMouse.addKeyEvent(Mouse.getEventButton(), Mouse.getEventButtonState(), Mouse.getEventDWheel(), Mouse.getEventX(), Mouse.getEventY());
 		}
 
-		Object mouseReturn = EventListenerRegistry.fireEvent(EventUpdateRawMouse.class, RawKeyboard.eventQueue);
+		Object mouseReturn = EventListenerRegistry.fireEvent(EventUpdateRawMouse.class, RawMouse.eventQueue);
 		if (mouseReturn != null && mouseReturn instanceof Queue)
 			RawMouse.eventQueue = (Queue<VirtualMouseEvent>) mouseReturn;
 

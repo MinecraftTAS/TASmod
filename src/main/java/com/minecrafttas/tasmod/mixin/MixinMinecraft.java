@@ -2,6 +2,7 @@ package com.minecrafttas.tasmod.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,6 +15,7 @@ import com.minecrafttas.tasmod.TASmodClient;
 import com.minecrafttas.tasmod.events.EventClient;
 import com.minecrafttas.tasmod.events.EventClient.EventClientTickPost;
 import com.minecrafttas.tasmod.util.Ducks.SubtickDuck;
+import com.minecrafttas.tasmod.util.TicksyncTimer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -28,9 +30,16 @@ public abstract class MixinMinecraft {
 	@Shadow
 	private GuiScreen currentScreen;
 
+	@Unique
+	private int counter;
+
 	@Inject(method = "runGameLoop", at = @At(value = "HEAD"))
 	public void injectRunGameLoop(CallbackInfo ci) {
 		TASmodClient.gameLoopSchedulerClient.runAllTasks();
+		TicksyncTimer ticksyncTimer = (TicksyncTimer) timer;
+		for (int i = 0; i < Math.min(10, ticksyncTimer.fakeElapsedTicks); i++) {
+			EventListenerRegistry.fireEvent(EventClient.EventClientFakeTick.class, (Minecraft) (Object) this);
+		}
 	}
 
 	// =====================================================================================================================================
