@@ -58,7 +58,6 @@ import com.minecrafttas.tasmod.ticksync.TickSyncServer;
 import com.minecrafttas.tasmod.util.LoggerMarkers;
 import com.minecrafttas.tasmod.util.Scheduler;
 import com.minecrafttas.tasmod.util.TabCompletionUtils;
-import com.minecrafttas.tasmod.virtual.raw.RawController;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -127,7 +126,6 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 	public static FineTypeAdapterGenerator generator = new FineTypeAdapterGenerator("EntityAITypeAdapters2", "com.minecrafttas.tasmod.savestates.typeadapters");
 
 	public static TestRunner testRegistry = new TestRunner();
-	public static RawController rawController = new RawController(LOGGER);
 
 	@Override
 	public void onInitialize() {
@@ -179,7 +177,7 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 		registerSavestateStorage();
 
 		if (isDevEnvironment) {
-			EventListenerRegistry.register(rawController);
+			EventListenerRegistry.register(TASmodClient.rawController);
 		}
 		if (TestRunner.isTestingEnabled()) {
 			registerTests();
@@ -194,6 +192,8 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 		 */
 		testRegistry.register("TestMotion");
 		testRegistry.register("TestSavestates");
+		testRegistry.register("TestUUID");
+		testRegistry.register("TestCreeperRNG");
 	}
 
 	@Override

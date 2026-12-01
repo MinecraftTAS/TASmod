@@ -24,7 +24,7 @@ import net.minecraft.client.Minecraft;
 public class RawController implements EventVirtualInput.EventUpdateRawKeyboard, EventVirtualInput.EventUpdateRawMouse, EventVirtualInput.EventUpdateRawCamera, EventClientFakeTick {
 
 	private final Logger logger;
-	private TASstate state = TASstate.NONE;
+	public TASstate state = TASstate.NONE;
 	private final Queue<Queue<VirtualKeyboardEvent>> inputKeyboardQueueList = new ConcurrentLinkedQueue<>();
 	private Queue<VirtualKeyboardEvent> currentKeyboardQueue = new ConcurrentLinkedQueue<>();
 	private final Queue<Queue<VirtualMouseEvent>> inputMouseQueueList = new ConcurrentLinkedQueue<>();

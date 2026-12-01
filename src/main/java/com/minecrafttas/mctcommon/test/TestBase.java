@@ -33,6 +33,9 @@ public abstract class TestBase implements Registerable, EventBase, EventPlayerJo
 	protected final Path defaultTestWorldFolder;
 	protected final Path defaultTestInputFolder;
 
+	protected String currentWorldName;
+	protected Path currentWorldPath;
+
 	protected Vec3d startPoint;
 	protected Vec2f startRot;
 
@@ -57,12 +60,18 @@ public abstract class TestBase implements Registerable, EventBase, EventPlayerJo
 
 	}
 
+	protected void launchWorld() {
+		launchWorld(currentWorldName, currentWorldPath);
+	}
+
 	protected void launchWorld(String worldname) {
 		launchWorld(worldname, defaultTestWorldFolder.resolve(worldname + ".zip"));
 	}
 
 	protected synchronized void launchWorld(String worldname, Path pathToWorldZip) {
 		Minecraft mc = Minecraft.getMinecraft();
+		currentWorldName = worldname;
+		currentWorldPath = pathToWorldZip;
 
 		Path worldInSavesFolder = mc.gameDir.toPath().resolve("saves");
 
@@ -115,6 +124,23 @@ public abstract class TestBase implements Registerable, EventBase, EventPlayerJo
 
 		Path savestatesDir = mc.gameDir.toPath().resolve("saves").resolve("savestates");
 		SavestateIndexer.deleteFolder(savestatesDir);
+	}
+
+	/**
+	 * Quits the current world and launches the same one again
+	 */
+	protected void restartWorld() {
+		quitWorld();
+		if (currentWorldName != null) {
+			launchWorld();
+		} else {
+			throw new RuntimeException("Trying to restart world but currentWorld is null");
+		}
+	}
+
+	protected void switchWorld(String name) {
+		quitWorld();
+		launchWorld(name);
 	}
 
 	protected void extractAllZip(Path from, Path to) {

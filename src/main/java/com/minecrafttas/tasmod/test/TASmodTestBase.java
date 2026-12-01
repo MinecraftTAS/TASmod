@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.io.FilenameUtils;
 
 import com.minecrafttas.mctcommon.test.TestBase;
-import com.minecrafttas.tasmod.TASmod;
+import com.minecrafttas.tasmod.TASmodClient;
 import com.minecrafttas.tasmod.util.Component;
 
 import net.minecraft.client.Minecraft;
@@ -35,7 +35,7 @@ public abstract class TASmodTestBase extends TestBase {
 		Minecraft mc = Minecraft.getMinecraft();
 		mc.addScheduledTask(() -> {
 			mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.literal("Starting recording").withStyle(TextFormatting.RED).build());
-			TASmod.rawController.startRecording(outFile, this);
+			TASmodClient.rawController.startRecording(outFile, this);
 		});
 		try {
 			this.wait();
@@ -60,7 +60,7 @@ public abstract class TASmodTestBase extends TestBase {
 
 		Minecraft mc = Minecraft.getMinecraft();
 		mc.addScheduledTask(() -> {
-			TASmod.rawController.runRaw(toPath, this);
+			TASmodClient.rawController.runRaw(toPath, this);
 		});
 		try {
 			this.wait(TimeUnit.MINUTES.toMillis(1));

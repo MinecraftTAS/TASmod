@@ -5,7 +5,6 @@ import org.lwjgl.input.Keyboard;
 import com.minecrafttas.mctcommon.KeybindManager.IsKeyDownFunc;
 import com.minecrafttas.mctcommon.KeybindManager.Keybind;
 import com.minecrafttas.mctcommon.KeybindManager.KeybindID;
-import com.minecrafttas.tasmod.TASmod;
 import com.minecrafttas.tasmod.TASmodClient;
 import com.minecrafttas.tasmod.networking.TASmodBufferBuilder;
 import com.minecrafttas.tasmod.playback.PlaybackControllerClient.TASstate;
@@ -20,8 +19,12 @@ public enum TASmodKeybinds implements KeybindID {
 	TICKRATE_INCREASE("Increase Tickrate", "TASmod", Keyboard.KEY_PERIOD, () -> TASmodClient.tickratechanger.increaseTickrate(), VirtualKeybindings::isKeyDownExceptTextfield),
 	TICKRATE_DECREASE("Decrease Tickrate", "TASmod", Keyboard.KEY_COMMA, () -> TASmodClient.tickratechanger.decreaseTickrate(), VirtualKeybindings::isKeyDownExceptTextfield),
 	PLAYBACK_STOP("Recording/Playback Stop", "TASmod", Keyboard.KEY_F10, () -> {
-		TASmodClient.controller.setTASState(TASstate.NONE);
-		TASmod.rawController.stopRecording();
+
+		if (!TASmodClient.controller.isNothingPlaying())
+			TASmodClient.controller.setTASState(TASstate.NONE);
+		else
+			TASmodClient.rawController.stopRecording();
+
 	}, VirtualKeybindings::isKeyDown),
 	SAVESTATE_SAVE("Create Savestate", "TASmod", Keyboard.KEY_J, () -> {
 		try {
