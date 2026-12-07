@@ -1,5 +1,6 @@
 package com.minecrafttas.tasmod.util;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.ListIterator;
@@ -29,6 +30,14 @@ public class SortedList<E> extends LinkedList<E> {
 			}
 		}
 		super.add(newElement);
+		return true;
+	}
+
+	@Override
+	public boolean addAll(Collection<? extends E> c) {
+		for (E e : c) {
+			add(e);
+		}
 		return true;
 	}
 }

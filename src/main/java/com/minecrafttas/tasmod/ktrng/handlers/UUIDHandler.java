@@ -1,9 +1,18 @@
 package com.minecrafttas.tasmod.ktrng.handlers;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 
-import com.minecrafttas.mctcommon.events.EventServer.EventServerTick;
+import org.apache.logging.log4j.Logger;
+
+import com.google.gson.JsonObject;
+import com.minecrafttas.tasmod.events.EventSavestate;
 import com.minecrafttas.tasmod.ktrng.builtin.UUIDRNG;
+import com.minecrafttas.tasmod.mixin.killtherng.MixinEntity;
+import com.minecrafttas.tasmod.savestates.SavestateIndexer.SavestatePaths;
+import com.minecrafttas.tasmod.util.JsonUtils;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.MathHelper;
@@ -14,23 +23,105 @@ import net.minecraft.util.math.MathHelper;
  * 
  * @author Scribble
  */
-public class UUIDHandler implements EventServerTick {
+public class UUIDHandler implements EventSavestate.EventServerLoadstatePost {
 
-	private int uuidIndex;
+	private final Logger logger;
+	private UUIDRNG uuidRandom;
+	/**
+	 * Skips the UUID reverse in {@link #reverseOnce()}.
+	 * 
+	 * Used when Minecraft generates a new UUID and unnecessarily loads the entity from NBT
+	 * @see 
+	 */
+	private boolean skipReverse;
 
-	public UUIDHandler() {
-	}
-
-	@Override
-	public void onServerTick(MinecraftServer server) {
-		uuidIndex = -1;
-	}
-
-	public UUIDRNG getNewUUIDRNG() {
-		return new UUIDRNG(uuidIndex++);
+	public UUIDHandler(Logger logger) {
+		this.logger = logger;
 	}
 
 	public UUID getNewUUID() {
-		return MathHelper.getRandomUUID(getNewUUIDRNG());
+		return MathHelper.getRandomUUID(uuidRandom);
+	}
+
+	/**
+	 * <p>Reverses the seed by one UUID.
+	 * 
+	 * <p>A new UUID is generated regardless if the UUID is loaded from NBT or not.<br>
+	 * Therefore loading a the world would generate UUIDs even if they are not used.
+	 * 
+	 * <p>To keep the RNG in sync, we reverse the unnecessary UUID, when a UUID is loaded from NBT
+	 * @see MixinEntity#inject_readUUID(org.spongepowered.asm.mixin.injection.callback.CallbackInfo)
+	 */
+	public void reverseOnce() {
+		if (skipReverse) {
+			skipReverse = false;
+			return;
+		}
+		uuidRandom.advance(-4);
+	}
+
+	public void onServerInit(MinecraftServer server) {
+		this.uuidRandom = new UUIDRNG();
+
+		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
+		Path file = worldTASDir.resolve("uuid.json");
+		if (!Files.exists(file))
+			return;
+
+		long seed;
+		try {
+			JsonObject in = JsonUtils.loadJson(file);
+			seed = in.get("uuidSeed").getAsLong();
+		} catch (IOException | NumberFormatException e) {
+			logger.catching(e);
+			return;
+		}
+
+		this.uuidRandom.setSeed(seed);
+	}
+
+	public void onServerStop(MinecraftServer server) {
+		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
+		try {
+			Files.createDirectories(worldTASDir);
+		} catch (IOException e) {
+			logger.catching(e);
+			return;
+		}
+
+		Path file = worldTASDir.resolve("uuid.json");
+
+		JsonObject out = new JsonObject();
+		out.addProperty("uuidSeed", uuidRandom.getSeed());
+		try {
+			JsonUtils.saveJson(file, out);
+		} catch (IOException e) {
+			logger.catching(e);
+		}
+	}
+
+	@Override
+	public void onServerLoadstatePost(MinecraftServer server, SavestatePaths paths) {
+		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
+		try {
+			Files.createDirectories(worldTASDir);
+		} catch (IOException e) {
+			logger.catching(e);
+			return;
+		}
+
+		Path file = worldTASDir.resolve("uuid.json");
+
+		JsonObject out = new JsonObject();
+		out.addProperty("uuidSeed", uuidRandom.getSeed());
+		try {
+			JsonUtils.saveJson(file, out);
+		} catch (IOException e) {
+			logger.catching(e);
+		}
+	}
+
+	public void setSkipReverse(boolean skipReverse) {
+		this.skipReverse = skipReverse;
 	}
 }

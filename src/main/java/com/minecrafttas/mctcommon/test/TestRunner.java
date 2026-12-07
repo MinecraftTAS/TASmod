@@ -3,8 +3,12 @@ package com.minecrafttas.mctcommon.test;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.lang3.tuple.Pair;
 
 import com.minecrafttas.mctcommon.MCTCommon;
 import com.minecrafttas.mctcommon.events.EventClient.EventClientInit;
@@ -20,6 +24,7 @@ import net.minecraft.util.text.TextFormatting;
 public class TestRunner extends AbstractRegistry<TestBase> implements EventClientInit {
 
 	private Thread testRunnerThread;
+	private Map<String, Map<String, Pair<String, String>>> testResults = new HashMap<>();
 
 	public TestRunner() {
 		super("TEST_RUNNER", new LinkedHashMap<>());
@@ -104,13 +109,21 @@ public class TestRunner extends AbstractRegistry<TestBase> implements EventClien
 					});
 					testClass.beforeEach();
 					testMethod.invoke(testClass);
-					testClass.afterEach();
 					TASmod.LOGGER.info("Test {} PASSED", testName);
 					mc.addScheduledTask(() -> {
 						mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.translatable("Test %s", Component.literal("PASSED").withStyle(TextFormatting.GREEN)).build());
 					});
+
+					Map<String, Pair<String, String>> results = testResults.getOrDefault(testClassName, new HashMap<>());
+					results.put(testName, Pair.of(testDescription, "PASSED"));
+					testResults.put(testClassName, results);
+
 				} catch (Exception e) {
 					TASmod.LOGGER.error("Test {} FAILED", testName);
+					Map<String, Pair<String, String>> results = testResults.getOrDefault(testClassName, new HashMap<>());
+					results.put(testName, Pair.of(testDescription, "FAILED"));
+					testResults.put(testClassName, results);
+
 					if (testDescription != null)
 						TASmod.LOGGER.error(testDescription);
 					TASmod.LOGGER.catching(e.getCause());
@@ -118,6 +131,8 @@ public class TestRunner extends AbstractRegistry<TestBase> implements EventClien
 					mc.addScheduledTask(() -> {
 						mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.translatable("Test %s", Component.literal("FAILED").withStyle(TextFormatting.RED)).build());
 					});
+				} finally {
+					testClass.afterEach();
 				}
 				try {
 					Thread.sleep(750);
@@ -127,6 +142,15 @@ public class TestRunner extends AbstractRegistry<TestBase> implements EventClien
 			}
 			testClass.afterAll();
 		}
+		testResults.forEach((testClass, tests) -> {
+			TASmod.LOGGER.info("=========== {}", testClass);
+			tests.forEach((testName, testResult) -> {
+				if (testResult.getRight().equals("FAILED"))
+					TASmod.LOGGER.error("\t{} {} ({})", testName, testResult.getRight(), testResult.getLeft());
+				else
+					TASmod.LOGGER.info("\t{} {}", testName, testResult.getRight());
+			});
+		});
 		System.exit(0);
 	}
 

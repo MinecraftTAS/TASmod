@@ -20,7 +20,7 @@ public interface EventServer {
 	public static interface EventServerStart extends EventBase {
 
 		/**
-		 * Fired, when the server is initialised, for both integrated and dedicated server.
+		 * Fired, just before the server initialised, for both integrated and dedicated server.
 		 * @param server The server 
 		 */
 		public void onServerStart(MinecraftServer server);

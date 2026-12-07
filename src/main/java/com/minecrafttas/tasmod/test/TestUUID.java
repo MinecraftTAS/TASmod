@@ -2,43 +2,100 @@ package com.minecrafttas.tasmod.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.List;
 import java.util.UUID;
 
-import com.minecrafttas.mctcommon.test.Favoured;
 import com.minecrafttas.mctcommon.test.Test;
 import com.minecrafttas.tasmod.TASmod;
+import com.minecrafttas.tasmod.ktrng.lists.SortedEntityList;
 
 import net.minecraft.entity.monster.EntityCreeper;
 
-@Favoured
 public class TestUUID extends TASmodTestBase {
 
 	@Override
 	public void beforeEach() {
+		TASmod.globalRandomness.setSeed(0);
 		launchWorld("Void");
 	}
 
 	@Test("Test UUID of entity spawned with a spawn egg")
 	public void testUUIDSpawnEgg() {
-		TASmod.globalRandomness.setSeed(0);
 		runInputs("testUUIDSpawnEgg");
-		List<EntityCreeper> creeperList = TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true);
+		SortedEntityList creeperList = new SortedEntityList();
+		creeperList.addAll(TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true));
 //		ClipboardUtil.copyToClipboard(creeperList.get(0).getUniqueID().toString());
-		UUID expected = UUID.fromString("c9065ee3-b615-48ca-b51b-549da789df9d");
+		UUID expected = UUID.fromString("00000000-0040-442d-8aa8-544e2d3873c4");
 		UUID actual = creeperList.get(0).getUniqueID();
 		assertEquals(expected, actual);
 	}
 
+	@Test("Test UUID of multiple entities spawned with a spawn egg")
+	public void testUUIDSpawnEggMultiple() {
+		runInputs("testUUIDSpawnEggMultiple");
+		SortedEntityList creeperList = new SortedEntityList();
+		creeperList.addAll(TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true));
+//		ClipboardUtil.copyToClipboard(creeperList.get(0).getUniqueID().toString());
+		UUID expected1 = UUID.fromString("00000000-0040-442d-8aa8-544e2d3873c4");
+		UUID actual1 = creeperList.get(0).getUniqueID();
+		assertEquals(expected1, actual1, "First entity is incorrect");
+
+		UUID expected2 = UUID.fromString("5d5692ac-1761-4168-97a0-d1927cba449a");
+		UUID actual2 = creeperList.get(1).getUniqueID();
+		assertEquals(expected2, actual2, "Second entity is incorrect");
+
+		UUID expected3 = UUID.fromString("86d91b38-7455-4fb5-bbb1-94f1d4cf89e2");
+		UUID actual3 = creeperList.get(2).getUniqueID();
+		assertEquals(expected3, actual3, "Third entity is incorrect");
+
+		UUID expected4 = UUID.fromString("ee85f452-916c-4ad3-8e5c-32bb0d035201");
+		UUID actual4 = creeperList.get(3).getUniqueID();
+		assertEquals(expected4, actual4, "Fourth entity is incorrect");
+	}
+
 	@Test("Leaving and joining the world if uuids continue")
 	public void testUUIDRejoinWorld() {
-		TASmod.globalRandomness.setSeed(1);
 		runInputs("testUUIDRejoinWorld");
-		List<EntityCreeper> creeperList = TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true);
+		SortedEntityList creeperList = new SortedEntityList();
+		creeperList.addAll(TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true));
 //		ClipboardUtil.copyToClipboard(creeperList.get(1).getUniqueID().toString());
-		UUID expected = UUID.fromString("d777338b-c019-44e0-b117-36c586cf4a6b");
+		UUID expected = UUID.fromString("5d5692ac-1761-4168-97a0-d1927cba449a");
+		UUID actual = creeperList.get(1).getUniqueID();
+		TASmod.getServerInstance().worlds[0].loadedEntityList.forEach(e -> System.out.println(e + " " + e.getUniqueID()));
+		assertEquals(expected, actual);
+	}
+
+	@Test("Spawn via command")
+	public void testUUIDCommand() {
+		runInputs("testUUIDCommand");
+		SortedEntityList creeperList = new SortedEntityList();
+		creeperList.addAll(TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true));
+//		ClipboardUtil.copyToClipboard(creeperList.get(0).getUniqueID().toString());
+		UUID expected = UUID.fromString("00000000-0040-442d-8aa8-544e2d3873c4");
 		UUID actual = creeperList.get(0).getUniqueID();
 		assertEquals(expected, actual);
+	}
+
+	@Test("Spawn via command")
+	public void testUUIDCommandMultiple() {
+		runInputs("testUUIDCommandMultiple");
+		SortedEntityList creeperList = new SortedEntityList();
+		creeperList.addAll(TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true));
+//		ClipboardUtil.copyToClipboard(creeperList.get(0).getUniqueID().toString());
+		UUID expected1 = UUID.fromString("00000000-0040-442d-8aa8-544e2d3873c4");
+		UUID actual1 = creeperList.get(0).getUniqueID();
+		assertEquals(expected1, actual1, "First entity is incorrect");
+
+		UUID expected2 = UUID.fromString("5d5692ac-1761-4168-97a0-d1927cba449a");
+		UUID actual2 = creeperList.get(1).getUniqueID();
+		assertEquals(expected2, actual2, "Second entity is incorrect");
+
+		UUID expected3 = UUID.fromString("86d91b38-7455-4fb5-bbb1-94f1d4cf89e2");
+		UUID actual3 = creeperList.get(2).getUniqueID();
+		assertEquals(expected3, actual3, "Third entity is incorrect");
+
+		UUID expected4 = UUID.fromString("ee85f452-916c-4ad3-8e5c-32bb0d035201");
+		UUID actual4 = creeperList.get(3).getUniqueID();
+		assertEquals(expected4, actual4, "Fourth entity is incorrect");
 	}
 
 	@Override

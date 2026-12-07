@@ -3,8 +3,11 @@ package com.minecrafttas.tasmod.mixin.killtherng;
 import java.util.Random;
 import java.util.UUID;
 
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -32,5 +35,10 @@ public class MixinEntity {
 		if (!world.isRemote)
 			return TASmod.uuidHandler.getNewUUID();
 		return original.call(new Random());
+	}
+
+	@Inject(method = "readFromNBT", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;entityUniqueID:Ljava/util/UUID;", opcode = Opcodes.PUTFIELD))
+	public void inject_readUUID(CallbackInfo ci) {
+		TASmod.uuidHandler.reverseOnce();
 	}
 }

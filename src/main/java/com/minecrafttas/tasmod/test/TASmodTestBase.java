@@ -71,7 +71,7 @@ public abstract class TASmodTestBase extends TestBase {
 			TASmodClient.rawController.runRaw(toPath, this);
 		});
 		try {
-			this.wait(TimeUnit.MINUTES.toMillis(1));
+			this.wait();
 			Thread.sleep(TimeUnit.MILLISECONDS.toMillis(100));
 		} catch (InterruptedException e) {
 			throw new RuntimeException(e);

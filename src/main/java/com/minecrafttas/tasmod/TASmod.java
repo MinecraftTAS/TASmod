@@ -106,7 +106,7 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 
 	public static ClientMotionStorage motionStorage = new ClientMotionStorage();
 
-	public static GlobalRNG globalRandomness;
+	public static GlobalRNG globalRandomness = new GlobalRNG();
 
 	public static KTRNGSeedStorage seedStorage = new KTRNGSeedStorage();
 	public static EntityAiTaskStorage entityAiTaskStorage = new EntityAiTaskStorage();
@@ -119,7 +119,7 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 
 	public static KillTheRNGMonitor debugRand = new KillTheRNGMonitor();
 
-	public static UUIDHandler uuidHandler = new UUIDHandler();
+	public static UUIDHandler uuidHandler;
 
 	public static Configuration config;
 
@@ -171,8 +171,8 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 		EventListenerRegistry.register(resourcepackHandler);
 		PacketHandlerRegistry.register(playUntil);
 		EventListenerRegistry.register(playUntil);
-		EventListenerRegistry.register(uuidHandler);
 		EventListenerRegistry.register(TASmodAPIRegistry.SAVESTATE_STORAGE);
+		EventListenerRegistry.register(globalRandomness);
 
 		registerSavestateStorage();
 
@@ -198,12 +198,11 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 
 	@Override
 	public void onServerStart(MinecraftServer server) {
-		if (globalRandomness == null) {
-			globalRandomness = new GlobalRNG();
-			EventListenerRegistry.register(globalRandomness);
-		}
 		mathRandomness = new MathRNG(0);
 		squidRNG.setSeed(globalRandomness.getCurrentSeed() + 1000L);
+		uuidHandler = new UUIDHandler(LOGGER);
+		uuidHandler.onServerInit(server);
+		EventListenerRegistry.register(uuidHandler);
 	}
 
 	@Override
@@ -264,6 +263,12 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 			EventListenerRegistry.unregister(savestateHandlerServer.getSavestateTemporaryHandler());
 
 			savestateHandlerServer = null;
+		}
+
+		if (uuidHandler != null) {
+			uuidHandler.onServerStop(mcserver);
+			EventListenerRegistry.unregister(uuidHandler);
+			uuidHandler = null;
 		}
 	}
 

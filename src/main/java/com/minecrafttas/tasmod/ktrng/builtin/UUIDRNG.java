@@ -12,10 +12,8 @@ import net.minecraft.entity.Entity;
  */
 public class UUIDRNG extends RandomBase {
 
-	public static int uuidcounter;
-
-	public UUIDRNG(int shift) {
-		super(TASmod.globalRandomness.getCurrentSeed() + shift);
+	public UUIDRNG() {
+		super(TASmod.globalRandomness.getCurrentSeed());
 	}
 
 	@Override

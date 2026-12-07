@@ -28,6 +28,7 @@
 		"killtherng.MixinEntitySquid",
 		"killtherng.MixinWorld",
 		"killtherng.MixinWorldServer",
+		"killtherng.MixinItemMonsterPlacer",
 		"killtherng.mathrand.MixinEntityLivingBase",
 		"killtherng.mathrand.MixinEntityItem",
 		"killtherng.mathrand.MixinEntityXPOrb",

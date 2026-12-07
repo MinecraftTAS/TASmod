@@ -39,13 +39,13 @@ public interface EventSavestate {
 	}
 
 	/**
-	 * Fired when loading a savestate, after the savestate folder is copied
+	 * Fired when loading a savestate, after the savestate folder is copied and the world is loaded
 	 */
 	@FunctionalInterface
 	interface EventServerLoadstatePost extends EventBase {
 
 		/**
-		 * Fired when loading a savestate, after the savestate folder is copied
+		 * Fired when loading a savestate, after the savestate folder is copied and the world is loaded
 		 * 
 		 * @param server The server instance
 		 * @param paths The {@link SavestatePaths} object
