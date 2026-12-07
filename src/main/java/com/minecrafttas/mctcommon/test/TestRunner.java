@@ -91,13 +91,14 @@ public class TestRunner extends AbstractRegistry<TestBase> implements EventClien
 			 */
 			testClass.beforeAll();
 			for (Method testMethod : methodsToRun) {
+				String testClassName = testClass.getClass().getSimpleName();
 				String testName = testMethod.getName();
 				String testDescription = testMethod.getAnnotation(Test.class).value();
 				try {
 					Minecraft mc = Minecraft.getMinecraft();
 					mc.addScheduledTask(() -> {
 						mc.ingameGUI.getChatGUI().clearChatMessages(true);
-						mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.translatable("Running test %s", Component.literal(testName).withStyle(TextFormatting.AQUA)).build());
+						mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.translatable("Running test %s/%s", Component.literal(testClassName).withStyle(TextFormatting.AQUA), Component.literal(testName).withStyle(TextFormatting.AQUA)).build());
 						mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.literal(testDescription).withStyle(TextFormatting.GOLD).build());
 						mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.literal("").build());
 					});

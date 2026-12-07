@@ -10,9 +10,11 @@ import org.apache.commons.io.FilenameUtils;
 
 import com.minecrafttas.mctcommon.test.TestBase;
 import com.minecrafttas.tasmod.TASmodClient;
+import com.minecrafttas.tasmod.playback.PlaybackControllerClient.TASstate;
 import com.minecrafttas.tasmod.util.Component;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.text.ChatType;
 import net.minecraft.util.text.TextFormatting;
 
@@ -28,6 +30,12 @@ public abstract class TASmodTestBase extends TestBase {
 
 	protected void recordInputs(String name) {
 		recordInputs(defaultTestInputFolder.resolve(name + ".rawmctas"));
+	}
+
+	@Override
+	public void onPlayerJoinedClientSide(EntityPlayerSP player) {
+		if (TASmodClient.rawController.state == TASstate.NONE)
+			super.onPlayerJoinedClientSide(player);
 	}
 
 	protected synchronized void recordInputs(Path outFile) {

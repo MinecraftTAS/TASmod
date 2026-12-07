@@ -13,31 +13,40 @@ import net.minecraft.entity.monster.EntityCreeper;
 
 @Favoured
 public class TestUUID extends TASmodTestBase {
-	@Override
-	public void beforeAll() {
-		launchWorld("Void");
-	}
 
 	@Override
 	public void beforeEach() {
-		teleportToStart();
+		launchWorld("Void");
 	}
 
-	@Favoured
 	@Test("Test UUID of entity spawned with a spawn egg")
 	public void testUUIDSpawnEgg() {
 		TASmod.globalRandomness.setSeed(0);
 		runInputs("testUUIDSpawnEgg");
 		List<EntityCreeper> creeperList = TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true);
 //		ClipboardUtil.copyToClipboard(creeperList.get(0).getUniqueID().toString());
-		UUID expected = UUID.fromString("06d59297-bbda-4755-b473-80c63e4ad5fe");
+		UUID expected = UUID.fromString("c9065ee3-b615-48ca-b51b-549da789df9d");
 		UUID actual = creeperList.get(0).getUniqueID();
-		//76f4fcc8-0deb-4971-9c9d-901f16c89a7c
+		assertEquals(expected, actual);
+	}
+
+	@Test("Leaving and joining the world if uuids continue")
+	public void testUUIDRejoinWorld() {
+		TASmod.globalRandomness.setSeed(1);
+		runInputs("testUUIDRejoinWorld");
+		List<EntityCreeper> creeperList = TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true);
+//		ClipboardUtil.copyToClipboard(creeperList.get(1).getUniqueID().toString());
+		UUID expected = UUID.fromString("d777338b-c019-44e0-b117-36c586cf4a6b");
+		UUID actual = creeperList.get(0).getUniqueID();
 		assertEquals(expected, actual);
 	}
 
 	@Override
-	public void afterAll() {
+	public void afterEach() {
 		quitWorld();
+	}
+
+	@Override
+	public void afterAll() {
 	}
 }
