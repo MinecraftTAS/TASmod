@@ -52,7 +52,7 @@ public class TestUUID extends TASmodTestBase {
 		assertEquals(expected4, actual4, "Fourth entity is incorrect");
 	}
 
-	@Test("Leaving and joining the world if uuids continue")
+	@Test("Leaving and joining the world, check if uuids continue")
 	public void testUUIDRejoinWorld() {
 		runInputs("testUUIDRejoinWorld");
 		SortedEntityList creeperList = new SortedEntityList();
@@ -60,7 +60,17 @@ public class TestUUID extends TASmodTestBase {
 //		ClipboardUtil.copyToClipboard(creeperList.get(1).getUniqueID().toString());
 		UUID expected = UUID.fromString("5d5692ac-1761-4168-97a0-d1927cba449a");
 		UUID actual = creeperList.get(1).getUniqueID();
-		TASmod.getServerInstance().worlds[0].loadedEntityList.forEach(e -> System.out.println(e + " " + e.getUniqueID()));
+		assertEquals(expected, actual);
+	}
+
+	@Test("Saving and loading a savestate, check if uuids continue")
+	public void testUUIDSavestate() {
+		runInputs("testUUIDSavestate");
+		SortedEntityList creeperList = new SortedEntityList();
+		creeperList.addAll(TASmod.getServerInstance().worlds[0].getEntities(EntityCreeper.class, (entity) -> true));
+//		ClipboardUtil.copyToClipboard(creeperList.get(1).getUniqueID().toString());
+		UUID expected = UUID.fromString("5d5692ac-1761-4168-97a0-d1927cba449a");
+		UUID actual = creeperList.get(1).getUniqueID();
 		assertEquals(expected, actual);
 	}
 
@@ -101,9 +111,5 @@ public class TestUUID extends TASmodTestBase {
 	@Override
 	public void afterEach() {
 		quitWorld();
-	}
-
-	@Override
-	public void afterAll() {
 	}
 }

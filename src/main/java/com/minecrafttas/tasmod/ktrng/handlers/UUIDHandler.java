@@ -13,6 +13,7 @@ import com.minecrafttas.tasmod.ktrng.builtin.UUIDRNG;
 import com.minecrafttas.tasmod.mixin.killtherng.MixinEntity;
 import com.minecrafttas.tasmod.savestates.SavestateIndexer.SavestatePaths;
 import com.minecrafttas.tasmod.util.JsonUtils;
+import com.minecrafttas.tasmod.util.LoggerMarkers;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.MathHelper;
@@ -23,7 +24,7 @@ import net.minecraft.util.math.MathHelper;
  * 
  * @author Scribble
  */
-public class UUIDHandler implements EventSavestate.EventServerLoadstatePost {
+public class UUIDHandler implements EventSavestate.EventServerLoadstatePost, EventSavestate.EventServerSavestate {
 
 	private final Logger logger;
 	private UUIDRNG uuidRandom;
@@ -40,7 +41,9 @@ public class UUIDHandler implements EventSavestate.EventServerLoadstatePost {
 	}
 
 	public UUID getNewUUID() {
-		return MathHelper.getRandomUUID(uuidRandom);
+		UUID uuid = MathHelper.getRandomUUID(uuidRandom);
+		logger.debug(LoggerMarkers.KillTheRNG, "Getting UUID {}", uuid);
+		return uuid;
 	}
 
 	/**
@@ -57,12 +60,44 @@ public class UUIDHandler implements EventSavestate.EventServerLoadstatePost {
 			skipReverse = false;
 			return;
 		}
+
 		uuidRandom.advance(-4);
+		logger.debug(LoggerMarkers.KillTheRNG, "Reversing UUID to {}", uuidRandom.getSeed());
 	}
 
-	public void onServerInit(MinecraftServer server) {
-		this.uuidRandom = new UUIDRNG();
+	public void setSkipReverse(boolean skipReverse) {
+		this.skipReverse = skipReverse;
+	}
 
+	private void saveUUIDSeed(MinecraftServer server) {
+		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
+		try {
+			Files.createDirectories(worldTASDir);
+		} catch (IOException e) {
+			logger.catching(e);
+			return;
+		}
+
+		Path file = worldTASDir.resolve("uuid.json");
+
+		try {
+			Files.deleteIfExists(file);
+		} catch (IOException e) {
+			logger.catching(e);
+		}
+
+		JsonObject out = new JsonObject();
+		long seed = uuidRandom.getSeed();
+		logger.debug(LoggerMarkers.KillTheRNG, "Storing uuid seed {}", seed);
+		out.addProperty("uuidSeed", seed);
+		try {
+			JsonUtils.saveJson(file, out);
+		} catch (IOException e) {
+			logger.catching(e);
+		}
+	}
+
+	private void loadUUIDSeed(MinecraftServer server) {
 		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
 		Path file = worldTASDir.resolve("uuid.json");
 		if (!Files.exists(file))
@@ -77,51 +112,26 @@ public class UUIDHandler implements EventSavestate.EventServerLoadstatePost {
 			return;
 		}
 
+		logger.debug(LoggerMarkers.KillTheRNG, "Loading uuid seed {}", seed);
 		this.uuidRandom.setSeed(seed);
 	}
 
+	public void onServerInit(MinecraftServer server) {
+		this.uuidRandom = new UUIDRNG();
+		loadUUIDSeed(server);
+	}
+
 	public void onServerStop(MinecraftServer server) {
-		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
-		try {
-			Files.createDirectories(worldTASDir);
-		} catch (IOException e) {
-			logger.catching(e);
-			return;
-		}
+		saveUUIDSeed(server);
+	}
 
-		Path file = worldTASDir.resolve("uuid.json");
-
-		JsonObject out = new JsonObject();
-		out.addProperty("uuidSeed", uuidRandom.getSeed());
-		try {
-			JsonUtils.saveJson(file, out);
-		} catch (IOException e) {
-			logger.catching(e);
-		}
+	@Override
+	public void onServerSavestate(MinecraftServer server, SavestatePaths paths) {
+		saveUUIDSeed(server);
 	}
 
 	@Override
 	public void onServerLoadstatePost(MinecraftServer server, SavestatePaths paths) {
-		Path worldTASDir = server.getDataDirectory().toPath().resolve("saves").resolve(server.getFolderName()).resolve("tas");
-		try {
-			Files.createDirectories(worldTASDir);
-		} catch (IOException e) {
-			logger.catching(e);
-			return;
-		}
-
-		Path file = worldTASDir.resolve("uuid.json");
-
-		JsonObject out = new JsonObject();
-		out.addProperty("uuidSeed", uuidRandom.getSeed());
-		try {
-			JsonUtils.saveJson(file, out);
-		} catch (IOException e) {
-			logger.catching(e);
-		}
-	}
-
-	public void setSkipReverse(boolean skipReverse) {
-		this.skipReverse = skipReverse;
+		loadUUIDSeed(server);
 	}
 }
