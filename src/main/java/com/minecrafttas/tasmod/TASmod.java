@@ -58,7 +58,6 @@ import com.minecrafttas.tasmod.ticksync.TickSyncServer;
 import com.minecrafttas.tasmod.util.LoggerMarkers;
 import com.minecrafttas.tasmod.util.Scheduler;
 import com.minecrafttas.tasmod.util.TabCompletionUtils;
-import com.minecrafttas.tasmod.virtual.raw.RawController;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -107,7 +106,7 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 
 	public static ClientMotionStorage motionStorage = new ClientMotionStorage();
 
-	public static GlobalRNG globalRandomness;
+	public static GlobalRNG globalRandomness = new GlobalRNG();
 
 	public static KTRNGSeedStorage seedStorage = new KTRNGSeedStorage();
 	public static EntityAiTaskStorage entityAiTaskStorage = new EntityAiTaskStorage();
@@ -120,14 +119,13 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 
 	public static KillTheRNGMonitor debugRand = new KillTheRNGMonitor();
 
-	public static UUIDHandler uuidHandler = new UUIDHandler();
+	public static UUIDHandler uuidHandler;
 
 	public static Configuration config;
 
 	public static FineTypeAdapterGenerator generator = new FineTypeAdapterGenerator("EntityAITypeAdapters2", "com.minecrafttas.tasmod.savestates.typeadapters");
 
 	public static TestRunner testRegistry = new TestRunner();
-	public static RawController rawController = new RawController(LOGGER);
 
 	@Override
 	public void onInitialize() {
@@ -173,13 +171,13 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 		EventListenerRegistry.register(resourcepackHandler);
 		PacketHandlerRegistry.register(playUntil);
 		EventListenerRegistry.register(playUntil);
-		EventListenerRegistry.register(uuidHandler);
 		EventListenerRegistry.register(TASmodAPIRegistry.SAVESTATE_STORAGE);
+		EventListenerRegistry.register(globalRandomness);
 
 		registerSavestateStorage();
 
 		if (isDevEnvironment) {
-			EventListenerRegistry.register(rawController);
+			EventListenerRegistry.register(TASmodClient.rawController);
 		}
 		if (TestRunner.isTestingEnabled()) {
 			registerTests();
@@ -194,16 +192,17 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 		 */
 		testRegistry.register("TestMotion");
 		testRegistry.register("TestSavestates");
+		testRegistry.register("TestUUID");
+		testRegistry.register("TestCreeperRNG");
 	}
 
 	@Override
 	public void onServerStart(MinecraftServer server) {
-		if (globalRandomness == null) {
-			globalRandomness = new GlobalRNG();
-			EventListenerRegistry.register(globalRandomness);
-		}
 		mathRandomness = new MathRNG(0);
 		squidRNG.setSeed(globalRandomness.getCurrentSeed() + 1000L);
+		uuidHandler = new UUIDHandler(LOGGER);
+		uuidHandler.onServerInit(server);
+		EventListenerRegistry.register(uuidHandler);
 	}
 
 	@Override
@@ -264,6 +263,12 @@ public class TASmod implements ModInitializer, EventServerStart, EventServerInit
 			EventListenerRegistry.unregister(savestateHandlerServer.getSavestateTemporaryHandler());
 
 			savestateHandlerServer = null;
+		}
+
+		if (uuidHandler != null) {
+			uuidHandler.onServerStop(mcserver);
+			EventListenerRegistry.unregister(uuidHandler);
+			uuidHandler = null;
 		}
 	}
 

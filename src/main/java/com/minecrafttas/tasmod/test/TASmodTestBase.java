@@ -9,10 +9,12 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.io.FilenameUtils;
 
 import com.minecrafttas.mctcommon.test.TestBase;
-import com.minecrafttas.tasmod.TASmod;
+import com.minecrafttas.tasmod.TASmodClient;
+import com.minecrafttas.tasmod.playback.PlaybackControllerClient.TASstate;
 import com.minecrafttas.tasmod.util.Component;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.text.ChatType;
 import net.minecraft.util.text.TextFormatting;
 
@@ -30,12 +32,18 @@ public abstract class TASmodTestBase extends TestBase {
 		recordInputs(defaultTestInputFolder.resolve(name + ".rawmctas"));
 	}
 
+	@Override
+	public void onPlayerJoinedClientSide(EntityPlayerSP player) {
+		if (TASmodClient.rawController.state == TASstate.NONE)
+			super.onPlayerJoinedClientSide(player);
+	}
+
 	protected synchronized void recordInputs(Path outFile) {
 		logger.debug("Starting raw recording");
 		Minecraft mc = Minecraft.getMinecraft();
 		mc.addScheduledTask(() -> {
 			mc.ingameGUI.addChatMessage(ChatType.CHAT, Component.literal("Starting recording").withStyle(TextFormatting.RED).build());
-			TASmod.rawController.startRecording(outFile, this);
+			TASmodClient.rawController.startRecording(outFile, this);
 		});
 		try {
 			this.wait();
@@ -60,10 +68,10 @@ public abstract class TASmodTestBase extends TestBase {
 
 		Minecraft mc = Minecraft.getMinecraft();
 		mc.addScheduledTask(() -> {
-			TASmod.rawController.runRaw(toPath, this);
+			TASmodClient.rawController.runRaw(toPath, this);
 		});
 		try {
-			this.wait(TimeUnit.MINUTES.toMillis(1));
+			this.wait();
 			Thread.sleep(TimeUnit.MILLISECONDS.toMillis(100));
 		} catch (InterruptedException e) {
 			throw new RuntimeException(e);

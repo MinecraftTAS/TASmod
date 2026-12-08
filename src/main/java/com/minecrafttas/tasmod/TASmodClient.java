@@ -50,6 +50,7 @@ import com.minecrafttas.tasmod.util.Scheduler;
 import com.minecrafttas.tasmod.util.ShieldDownloader;
 import com.minecrafttas.tasmod.virtual.VirtualInput;
 import com.minecrafttas.tasmod.virtual.VirtualKeybindings;
+import com.minecrafttas.tasmod.virtual.raw.RawController;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
@@ -219,6 +220,8 @@ public class TASmodClient implements ClientModInitializer, EventClientInit, Even
 	boolean waszero;
 
 	boolean isLoading;
+
+	public static RawController rawController = new RawController(TASmod.LOGGER);
 
 	@Override
 	public void onPlayerJoinedClientSide(EntityPlayerSP player) {

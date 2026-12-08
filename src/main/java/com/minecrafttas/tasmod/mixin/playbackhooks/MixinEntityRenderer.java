@@ -17,6 +17,7 @@ import com.minecrafttas.mctcommon.events.EventListenerRegistry;
 import com.minecrafttas.tasmod.TASmodClient;
 import com.minecrafttas.tasmod.events.EventClient.EventDrawHotbarAlways;
 import com.minecrafttas.tasmod.events.EventVirtualInput;
+import com.minecrafttas.tasmod.playback.PlaybackControllerClient.TASstate;
 import com.minecrafttas.tasmod.util.Ducks.SubtickDuck;
 import com.minecrafttas.tasmod.virtual.VirtualInput;
 import com.minecrafttas.tasmod.virtual.VirtualInterpolationHandler.CameraInterpolation;
@@ -78,7 +79,7 @@ public class MixinEntityRenderer implements SubtickDuck {
 		mc.mouseHelper.deltaX = angle.getDeltaX();
 		mc.mouseHelper.deltaY = angle.getDeltaY();
 
-		if (this.mc.currentScreen == null && !TASmodClient.controller.isPlayingback() && mc.player != null && Display.isActive()) {
+		if (this.mc.currentScreen == null && !TASmodClient.controller.isPlayingback() && mc.player != null && (Display.isActive() || TASmodClient.rawController.state == TASstate.PLAYBACK)) {
 			float deltaPitch = mc.mouseHelper.deltaY * mouseSensitivityCubed;
 			float deltaYaw = mc.mouseHelper.deltaX * mouseSensitivityCubed;
 

@@ -615,6 +615,7 @@ public class SavestateHandlerServer implements ServerPacketHandler {
 		logger.trace(LoggerMarkers.Savestate, "Running loadstate complete event");
 		PlayerList playerList = server.getPlayerList();
 		for (EntityPlayerMP player : playerList.getPlayers()) {
+			TASmod.uuidHandler.setSkipReverse(true);	// Reading the playerdata would trigger a uuid seed reverse
 			NBTTagCompound nbttagcompound = playerList.readPlayerDataFromFile(player);
 			playerHandler.reattachEntityToPlayer(nbttagcompound, player.getServerWorld(), player);
 		}

@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.google.common.collect.ComparisonChain;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.minecrafttas.tasmod.ktrng.lists.SortedChunkMapList;
 import com.minecrafttas.tasmod.savestates.handlers.SavestateWorldHandler;
 import com.minecrafttas.tasmod.util.Ducks.PlayerChunkMapDuck;
 import com.minecrafttas.tasmod.util.SortedList;
@@ -58,23 +59,7 @@ public abstract class MixinPlayerChunkMap implements PlayerChunkMapDuck {
 	 */
 	@WrapOperation(method = "<init>", at = @At(value = "FIELD", target = "Lnet/minecraft/server/management/PlayerChunkMap;entries:Ljava/util/List;"))
 	private <E> void modify_entries(PlayerChunkMap owner, List<E> list, Operation<Void> operation) {
-		operation.call(owner, new SortedList<PlayerChunkMapEntry>((playerChunkMapEntry, playerChunkMapEntry2) -> {
-			if (playerChunkMapEntry == null || playerChunkMapEntry == null)
-				return 0;
-
-			Chunk chunk1 = playerChunkMapEntry.getChunk();
-			Chunk chunk2 = playerChunkMapEntry2.getChunk();
-
-			if (chunk1 == null || chunk2 == null)
-				return 0;
-
-			//@formatter:off
-				return ComparisonChain.start()
-						.compare(playerChunkMapEntry.getChunk().x, playerChunkMapEntry2.getChunk().x)
-						.compare(playerChunkMapEntry.getChunk().z, playerChunkMapEntry2.getChunk().z)
-						.result();
-			//@formatter:on
-		}));
+		operation.call(owner, new SortedChunkMapList());
 	}
 
 	/**
