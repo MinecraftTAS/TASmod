@@ -135,7 +135,7 @@ public abstract class RandomBase extends Random implements Registerable {
 
 	public void monitor(String eventType, long seed, String value) {
 		for (RNGMonitor rngMonitor : rngMonitors) {
-			rngMonitor.onRNGCall(side, eventType, seed, value, value);
+			rngMonitor.onRNGCall(side, eventType, seed, value, getExtensionName());
 		}
 	}
 
