@@ -82,10 +82,18 @@ public class TestRunner extends AbstractRegistry<TestBase> implements EventClien
 			List<Method> favouredMethodCollection = new ArrayList<>();
 			for (Method testMethod : methods) {
 				if (testMethod.isAnnotationPresent(Test.class)) {
-					methodCollection.add(testMethod);
 
-					if (testMethod.isAnnotationPresent(Favoured.class))
-						favouredMethodCollection.add(testMethod);
+					/*
+					 * Apply test order
+					 */
+					Test testAnnotation = testMethod.getAnnotation(Test.class);
+					int insertIndex = testAnnotation.order();
+
+					insertMethod(methodCollection, testMethod, insertIndex);
+
+					if (testMethod.isAnnotationPresent(Favoured.class)) {
+						insertMethod(favouredMethodCollection, testMethod, insertIndex);
+					}
 				}
 			}
 
@@ -152,6 +160,13 @@ public class TestRunner extends AbstractRegistry<TestBase> implements EventClien
 			});
 		});
 		System.exit(0);
+	}
+
+	private void insertMethod(List<Method> methodCollection, Method testMethod, int insertIndex) {
+		if (insertIndex == -1 || methodCollection.size() <= insertIndex)
+			methodCollection.add(testMethod);
+		else
+			methodCollection.add(insertIndex, testMethod);
 	}
 
 	public static boolean isTestingEnabled() {

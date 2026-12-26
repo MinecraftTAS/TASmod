@@ -7,15 +7,14 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.minecrafttas.mctcommon.events.EventListenerRegistry;
-import com.minecrafttas.mctcommon.test.Favoured;
 import com.minecrafttas.mctcommon.test.Test;
+import com.minecrafttas.tasmod.TASmod;
 import com.minecrafttas.tasmod.TASmodClient;
 import com.minecrafttas.tasmod.ktrng.builtin.EntityRNG;
 import com.minecrafttas.tasmod.ktrng.monitor.KillTheRNGMonitor;
 
 import net.minecraft.entity.monster.EntityCreeper;
 
-@Favoured
 public class TestCreeperRNG extends TASmodTestBase {
 
 	@Override
@@ -27,11 +26,13 @@ public class TestCreeperRNG extends TASmodTestBase {
 
 	@Override
 	public void beforeEach() {
+		TASmod.globalRandomness.setSeed(0);
 		launchWorld("VoidCreeper");
 	}
 
 	@Test("Test punching the creeper")
 	public void testCreeper1() {
+
 		KillTheRNGMonitor monitor = new KillTheRNGMonitor(monitorSetup -> {
 			EntityCreeper creeper = (EntityCreeper) getEntity(UUID.fromString("37117df1-ef21-471b-8b9e-211a97f77bde"));
 			EntityRNG creeperRNG = (EntityRNG) creeper.getRNG();
@@ -83,6 +84,7 @@ public class TestCreeperRNG extends TASmodTestBase {
 
 	@Override
 	public void afterAll() {
+		System.setProperty("tasmod.log.level", "debug");
 		System.setProperty("tasmod.marker.killtherng", "DENY");
 		System.setProperty("tasmod.marker.savestate", "DENY");
 	}
