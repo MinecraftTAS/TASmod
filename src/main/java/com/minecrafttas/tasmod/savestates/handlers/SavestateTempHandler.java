@@ -17,6 +17,7 @@ import com.minecrafttas.tasmod.registries.TASmodPackets;
 import com.minecrafttas.tasmod.savestates.SavestateHandlerServer;
 import com.minecrafttas.tasmod.savestates.exceptions.SavestateException;
 import com.minecrafttas.tasmod.util.Component;
+import com.minecrafttas.tasmod.util.LoggerMarkers;
 
 import net.minecraft.util.text.TextFormatting;
 
@@ -52,11 +53,11 @@ public class SavestateTempHandler implements EventControllerStateChange, EventRe
 		active = false;
 
 		if (newstate == RECORDING && createState) {
-			logger.info("Creating temporary savestate");
+			logger.info(LoggerMarkers.Savestate, "Creating temporary savestate");
 			createState = false;
 			savestate();
 		} else if (newstate == PLAYBACK) {
-			logger.info("Loading temporary savestate");
+			logger.info(LoggerMarkers.Savestate, "Loading temporary savestate");
 			createState = false;
 			loadstate();
 		}

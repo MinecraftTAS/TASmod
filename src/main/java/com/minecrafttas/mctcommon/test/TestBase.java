@@ -3,6 +3,7 @@ package com.minecrafttas.mctcommon.test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.io.FilenameUtils;
@@ -21,10 +22,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 public abstract class TestBase implements Registerable, EventBase, EventPlayerJoinedClientSide {
 
@@ -182,6 +185,15 @@ public abstract class TestBase implements Registerable, EventBase, EventPlayerJo
 		}
 	}
 
+	protected EntityPlayerSP getSinglePlayer() {
+		return Minecraft.getMinecraft().player;
+	}
+
+	protected World getWorld() {
+		Minecraft mc = Minecraft.getMinecraft();
+		return mc.getIntegratedServer().getEntityWorld();
+	}
+
 	protected void teleport(double x, double y, double z) {
 		teleport(x, y, z, 0, 0);
 	}
@@ -219,13 +231,11 @@ public abstract class TestBase implements Registerable, EventBase, EventPlayerJo
 	}
 
 	protected Vec3d getPlayerPosition() {
-		Minecraft mc = Minecraft.getMinecraft();
-		return mc.player.getPositionVector();
+		return getSinglePlayer().getPositionVector();
 	}
 
 	protected Vec3d getPlayerAngle() {
-		Minecraft mc = Minecraft.getMinecraft();
-		return mc.player.getLookVec();
+		return getSinglePlayer().getLookVec();
 	}
 
 	protected IBlockState getBlockAt(int x, int y, int z) {
@@ -233,23 +243,28 @@ public abstract class TestBase implements Registerable, EventBase, EventPlayerJo
 	}
 
 	protected IBlockState getBlockAt(BlockPos blockPos) {
-		Minecraft mc = Minecraft.getMinecraft();
-		return mc.world.getBlockState(blockPos);
+		return getWorld().getBlockState(blockPos);
 	}
 
 	protected ItemStack getItemStackInSlot(int i) {
-		Minecraft mc = Minecraft.getMinecraft();
-		return mc.player.inventory.getStackInSlot(i);
+		return getSinglePlayer().inventory.getStackInSlot(i);
 	}
 
 	protected void clearInventory() {
-		Minecraft mc = Minecraft.getMinecraft();
-		mc.player.inventory.clear();
+		getSinglePlayer().inventory.clear();
 	}
 
 	protected void setSlot(int i) {
-		Minecraft mc = Minecraft.getMinecraft();
-		mc.player.inventory.currentItem = i;
+		getSinglePlayer().inventory.currentItem = i;
+	}
+
+	protected Entity getEntity(UUID uuid) {
+		for (Entity entity : getWorld().loadedEntityList) {
+			if (entity.getUniqueID().equals(uuid)) {
+				return entity;
+			}
+		}
+		return null;
 	}
 
 	@Override

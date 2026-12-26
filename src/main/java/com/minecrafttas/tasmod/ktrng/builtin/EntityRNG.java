@@ -1,8 +1,7 @@
 package com.minecrafttas.tasmod.ktrng.builtin;
 
-import com.minecrafttas.mctcommon.events.EventListenerRegistry;
-import com.minecrafttas.tasmod.events.EventKillTheRNGServer;
 import com.minecrafttas.tasmod.ktrng.RandomBase;
+import com.minecrafttas.tasmod.ktrng.monitor.RNGMonitor;
 
 import net.minecraft.entity.Entity;
 
@@ -25,10 +24,11 @@ public class EntityRNG extends RandomBase {
 		this.entity = entity;
 	}
 
-	@Override
-	public void fireRNGEvent(String eventType, long seed, String value, int stackTraceOffset) {
+	public void monitor(String eventType, long seed, String value) {
 		String rngType = String.format("%s(%s)", entity.getClass().getSimpleName(), entity.getUniqueID());
-		EventListenerRegistry.fireEvent(EventKillTheRNGServer.EventRNG.class, super.side, eventType, seed, value, rngType, 9);
+		for (RNGMonitor rngMonitor : rngMonitors) {
+			rngMonitor.onRNGCall(side, eventType, seed, value, rngType);
+		}
 	}
 
 	@Override

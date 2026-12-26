@@ -10,4 +10,6 @@ import java.lang.annotation.Target;
 @Target(METHOD)
 public @interface Test {
 	String value() default "";
+
+	int order() default -1;
 }

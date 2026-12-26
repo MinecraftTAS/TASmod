@@ -20,11 +20,6 @@ public class WorldRNG extends RandomBase {
 	}
 
 	@Override
-	public void fireRNGEvent(String val, long seed, String value, int offset) {
-//		super.fireRNGEvent(val, seed, value, 9);
-	}
-
-	@Override
 	public String getExtensionName() {
 		return "WorldRNG";
 	}

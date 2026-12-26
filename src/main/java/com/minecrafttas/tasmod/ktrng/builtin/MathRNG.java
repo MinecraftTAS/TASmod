@@ -18,11 +18,6 @@ public class MathRNG extends RandomBase {
 	}
 
 	@Override
-	public void fireRNGEvent(String eventType, long seed, String value, int stackTraceOffset) {
-//			super.fireRNGEvent(eventType, seed, value, stackTraceOffset);
-	}
-
-	@Override
 	public String getExtensionName() {
 		return "MathRNG";
 	}
