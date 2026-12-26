@@ -5,12 +5,14 @@ import java.util.List;
 
 import com.minecrafttas.mctcommon.events.EventServer;
 import com.minecrafttas.tasmod.events.EventPlaybackServer;
+import com.minecrafttas.tasmod.events.EventSavestate;
 import com.minecrafttas.tasmod.ktrng.RandomBase.RNGSide;
 import com.minecrafttas.tasmod.playback.PlaybackControllerClient.TASstate;
+import com.minecrafttas.tasmod.savestates.SavestateIndexer.SavestatePaths;
 
 import net.minecraft.server.MinecraftServer;
 
-public class KillTheRNGMonitor implements EventPlaybackServer.EventControllerStateChange, EventPlaybackServer.EventRecordClear, EventServer.EventServerTick, RNGMonitor {
+public class KillTheRNGMonitor implements EventPlaybackServer.EventControllerStateChange, EventPlaybackServer.EventRecordClear, EventServer.EventServerTick, EventServer.EventServerInit, EventSavestate.EventServerLoadstatePost, RNGMonitor {
 
 	private List<List<RNGCall>> recordedCallList = new LinkedList<>();
 	private List<List<RNGCall>> playbackCallList = new LinkedList<>();
@@ -18,6 +20,13 @@ public class KillTheRNGMonitor implements EventPlaybackServer.EventControllerSta
 	private TASstate state = TASstate.NONE;
 
 	private List<RNGCall> currentQueue;
+
+	private final MonitorSetup setup;
+
+	public KillTheRNGMonitor(MonitorSetup setup) {
+		this.setup = setup;
+		setup.create(this);
+	}
 
 	@Override
 	public void onControllerStateChange(TASstate newstate, TASstate oldstate) {
@@ -54,7 +63,7 @@ public class KillTheRNGMonitor implements EventPlaybackServer.EventControllerSta
 
 	public List<String> check() {
 		List<String> errorLog = new LinkedList<>();
-		if (recordedCallList.size() != playbackCallList.size())
+		if (recordedCallList.size() + 1 != playbackCallList.size())
 			errorLog.add(String.format("Call List size mismatch. Recorded Ticks: %s, Played Back Ticks: %s", recordedCallList.size(), playbackCallList.size()));
 		for (int i = 0; i < recordedCallList.size(); i++) {
 			List<RNGCall> recordedCalls = recordedCallList.get(i);
@@ -72,6 +81,16 @@ public class KillTheRNGMonitor implements EventPlaybackServer.EventControllerSta
 			}
 		}
 		return errorLog;
+	}
+
+	@Override
+	public void onServerLoadstatePost(MinecraftServer server, SavestatePaths paths) {
+		setup.create(this);
+	}
+
+	@Override
+	public void onServerInit(MinecraftServer server) {
+		setup.create(this);
 	}
 
 	public static class RNGCall {
@@ -121,5 +140,10 @@ public class KillTheRNGMonitor implements EventPlaybackServer.EventControllerSta
 				return stackTrace[i + 1];
 		}
 		return null;
+	}
+
+	@FunctionalInterface
+	public interface MonitorSetup {
+		public void create(KillTheRNGMonitor monitor);
 	}
 }

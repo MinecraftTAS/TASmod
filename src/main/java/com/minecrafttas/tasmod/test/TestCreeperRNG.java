@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.minecrafttas.mctcommon.events.EventListenerRegistry;
 import com.minecrafttas.mctcommon.test.Favoured;
 import com.minecrafttas.mctcommon.test.Test;
 import com.minecrafttas.tasmod.TASmodClient;
@@ -19,6 +20,9 @@ public class TestCreeperRNG extends TASmodTestBase {
 
 	@Override
 	public void beforeAll() {
+		System.setProperty("tasmod.log.level", "debug");
+		System.setProperty("tasmod.marker.killtherng", "ACCEPT");
+		System.setProperty("tasmod.marker.savestate", "ACCEPT");
 	}
 
 	@Override
@@ -26,22 +30,49 @@ public class TestCreeperRNG extends TASmodTestBase {
 		launchWorld("VoidCreeper");
 	}
 
-	@Favoured
 	@Test("Test punching the creeper")
 	public void testCreeper1() {
-		EntityCreeper creeper = (EntityCreeper) getEntity(UUID.fromString("37117df1-ef21-471b-8b9e-211a97f77bde"));
-		EntityRNG creeperRNG = (EntityRNG) creeper.getRNG();
-		KillTheRNGMonitor monitor = new KillTheRNGMonitor();
-		creeperRNG.registerMonitor(monitor);
+		KillTheRNGMonitor monitor = new KillTheRNGMonitor(monitorSetup -> {
+			EntityCreeper creeper = (EntityCreeper) getEntity(UUID.fromString("37117df1-ef21-471b-8b9e-211a97f77bde"));
+			EntityRNG creeperRNG = (EntityRNG) creeper.getRNG();
+			creeperRNG.registerMonitor(monitorSetup);
+		});
+		EventListenerRegistry.register(monitor);
 		runInputs("testCreeper1");
 
 		List<String> log = monitor.check();
 		assertTrue(log.isEmpty(), log.stream().collect(Collectors.joining("\n")));
+		EventListenerRegistry.unregister(monitor);
 	}
 
 	@Test("Test savestating during explosion")
 	public void testCreeperExploding() {
+		KillTheRNGMonitor monitor = new KillTheRNGMonitor(monitorSetup -> {
+			EntityCreeper creeper = (EntityCreeper) getEntity(UUID.fromString("37117df1-ef21-471b-8b9e-211a97f77bde"));
+			EntityRNG creeperRNG = (EntityRNG) creeper.getRNG();
+			creeperRNG.registerMonitor(monitorSetup);
+		});
+		EventListenerRegistry.register(monitor);
 		runInputs("testCreeperExploding");
+
+		List<String> log = monitor.check();
+		assertTrue(log.isEmpty(), log.stream().collect(Collectors.joining("\n")));
+		EventListenerRegistry.unregister(monitor);
+	}
+
+	@Test("Test fullrecord/fullplay")
+	public void testCreeperFullplay() {
+		KillTheRNGMonitor monitor = new KillTheRNGMonitor(monitorSetup -> {
+			EntityCreeper creeper = (EntityCreeper) getEntity(UUID.fromString("37117df1-ef21-471b-8b9e-211a97f77bde"));
+			EntityRNG creeperRNG = (EntityRNG) creeper.getRNG();
+			creeperRNG.registerMonitor(monitorSetup);
+		});
+		EventListenerRegistry.register(monitor);
+		runInputs("testCreeperFullplay");
+
+		List<String> log = monitor.check();
+		assertTrue(log.isEmpty(), log.stream().collect(Collectors.joining("\n")));
+		EventListenerRegistry.unregister(monitor);
 	}
 
 	@Override
@@ -52,5 +83,7 @@ public class TestCreeperRNG extends TASmodTestBase {
 
 	@Override
 	public void afterAll() {
+		System.setProperty("tasmod.marker.killtherng", "DENY");
+		System.setProperty("tasmod.marker.savestate", "DENY");
 	}
 }

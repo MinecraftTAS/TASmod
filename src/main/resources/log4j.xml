@@ -2,15 +2,15 @@
 <Configuration status="WARN" packages="com.minecrafttas.">
 	<Filters>
 		<MarkerFilter marker="Event"
-			onMatch="${sys:tasmod.marker.event:-ACCEPT}" onMismatch="NEUTRAL" />
+			onMatch="${sys:tasmod.marker.event:-DENY}" onMismatch="NEUTRAL" />
 		<MarkerFilter marker="Savestate"
-			onMatch="${sys:tasmod.marker.savestate:-ACCEPT}" onMismatch="NEUTRAL" />
+			onMatch="${sys:tasmod.marker.savestate:-DENY}" onMismatch="NEUTRAL" />
 		<MarkerFilter marker="Networking"
-			onMatch="${sys:tasmod.marker.networking:-ACCEPT}" onMismatch="NEUTRAL" />
+			onMatch="${sys:tasmod.marker.networking:-DENY}" onMismatch="NEUTRAL" />
 		<MarkerFilter marker="Tickrate"
-			onMatch="${sys:tasmod.marker.tickrate:-ACCEPT}" onMismatch="NEUTRAL" />
+			onMatch="${sys:tasmod.marker.tickrate:-DENY}" onMismatch="NEUTRAL" />
 		<MarkerFilter marker="Playback"
-			onMatch="${sys:tasmod.marker.playback:-ACCEPT}" onMismatch="NEUTRAL" />
+			onMatch="${sys:tasmod.marker.playback:-DENY}" onMismatch="NEUTRAL" />
 		<MarkerFilter marker="Keyboard"
 			onMatch="${sys:tasmod.marker.keyboard:-DENY}" onMismatch="NEUTRAL" />
 		<MarkerFilter marker="Mouse"
